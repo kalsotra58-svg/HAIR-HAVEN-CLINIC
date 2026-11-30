@@ -652,7 +652,7 @@ function ConsultationPage({
             </div>
             <h2 style={{ color:'var(--green-primary)', fontFamily:'var(--font-display)', marginBottom:'8px' }}>Appointment Requested!</h2>
             <p style={{ color:'var(--text-secondary)', fontSize:'0.9rem', marginBottom:'28px' }}>
-              Your request has been sent to the clinic on WhatsApp. The clinic will confirm your appointment on call or WhatsApp — please keep this pass for reference.
+              WhatsApp has opened with your request ready — just press Send there so the clinic receives it. The clinic will then confirm your appointment on call or WhatsApp. Please keep this pass for reference.
             </p>
 
             <div className="consult-ticket">
