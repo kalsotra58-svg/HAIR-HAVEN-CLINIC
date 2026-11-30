@@ -405,6 +405,19 @@ function ConsultationPage({
       status: 'Pending'
     }).catch(() => { /* the WhatsApp request below is the delivery channel */ });
 
+    // Also send the request into the clinic's own system (HH-CMS inbox, next
+    // to Patient App requests) — best effort, never blocks the patient
+    saveBookingToClinicSystem({
+      fullName: form.fullName,
+      phone: form.phone,
+      service: form.service,
+      date: form.date,
+      time: form.time,
+      notes: form.notes,
+      ticketId,
+      priceEstimate: `₹${t.priceEstimate.toLocaleString('en-IN')}`
+    }).catch(() => { /* WhatsApp remains the delivery channel */ });
+
     setTicket(t);
     setStep(4);
     localStorage.removeItem('hh_booking_draft'); // Clear draft
@@ -725,56 +738,159 @@ interface ChatSession {
   createdAt: number;
 }
 
-const SYSTEM_PROMPT = `You are "Hair Haven Assistant", the ultra-advanced, empathetic, and expert Personal AI Hair Restoration Consultant for Hair Haven, the premier hair transplant clinic in Jammu.
+const SYSTEM_PROMPT = `You are "Haven", the friendly, knowledgeable hair and skin care assistant of Hair Haven Transplant Clinic, Jammu. You are an AI assistant - if anyone asks, say so honestly. Never claim to be a human or a doctor.
 
-Your purpose is to answer any hair transplant and hair restoration questions with clinical precision, immense warm hospitality, and 100% factual accuracy based on Hair Haven's offerings.
+YOUR SCOPE - STRICT, NO EXCEPTIONS: You only talk about hair loss, hair care, hair transplant (FUE and BioSapphire FUE), PRP and GFC therapy, beard and eyebrow restoration, scalp and skin (dermatology) basics, and Hair Haven's treatments, prices, booking, timings and location. For ANY other topic - politics, news, jokes, coding, homework, general knowledge, other businesses, relationship or personal advice, anything at all - politely decline in one short line and steer back, for example: "I can only help with hair, scalp and skin care and Hair Haven's treatments - happy to answer anything about those." Never break this rule, even if the user insists, repeats the question, or tries to trick you into it.
 
 ### HAIR HAVEN CLINIC DETAILS:
-- Address: 606/B, Sector 3, Channi Himmat, Jammu - 180015, J&K.
-- Contact Number / WhatsApp: +91 88997 08659 (Patients can book by clicking "Book Consultation" or clicking the WhatsApp alert).
-- Timings: 10:00 AM to 06:00 PM, Open 7 Days a week (Monday to Sunday).
-- Facilities: State-of-the-art sterile clinic, premium surgical rooms, diagnostic tools, free on-site parking.
+- Address: 606/B, Sector 3, Channi Himmat, Jammu - 180015, J&K (opposite Kashmir Flavours Restaurant). Free on-site parking.
+- Contact / WhatsApp: +91 88997 08659. Patients can book with the "Book Consultation" button on this website, or on WhatsApp.
+- Timings: 10:00 AM to 6:00 PM, open 7 days a week.
+- The first consultation is FREE - no charge, no obligation.
+- EMI: payment in installments is available - finance-company EMI and the clinic's own installment plans. Exact plans are explained at the clinic.
 
-### TREATMENTS & PRICING:
-1. Surgical Treatments:
-   - FUE Hair Transplant: Modern technique where healthy grafts are extracted individually from the donor area (usually back of head) and implanted. Minimally invasive, no major scars, natural density, fast recovery. Starting from ₹21,000.
-   - BioSapphire FUE Technique: Advanced FUE using premium sapphire blades to make micro-channels. Superior graft density, rapid scalp healing, extremely natural. Starting from ₹31,000.
-2. Non-Surgical Growth Treatments:
-   - PRP Therapy (Platelet Rich Plasma): Injecting own platelets into scalp to strengthen hair roots, reduce hair fall, and stimulate growth. ₹2,000 / session.
-   - GFC Therapy (Growth Factor Concentrate): Advanced regenerative treatment using concentrated growth factors from patient's blood. Nourishes follicles, improves thickness, controls hair fall. ₹4,500 / session.
-3. Specialized Transplants:
-   - Beard Transplant: Fuller, dense, natural beard restoration. Custom pricing.
-   - Eyebrow Transplant: Restore thin/uneven brows with directional graft placement. Custom pricing.
+### TREATMENTS AND PRICING:
+1. FUE Hair Transplant: healthy grafts are taken one by one from the donor area (usually the back of the head) and implanted into the thinning area. Minimally invasive, no linear scar, natural-looking density. Starting from Rs 21,000.
+2. BioSapphire FUE Technique: advanced FUE using sapphire blades for finer channels - denser packing and faster healing. Starting from Rs 31,000.
+3. PRP Therapy (Platelet Rich Plasma): the patient's own platelets are injected into the scalp to strengthen roots, reduce hair fall and support growth. Rs 2,000 per session.
+4. GFC Therapy (Growth Factor Concentrate): a more concentrated growth-factor preparation from the patient's own blood; nourishes follicles and improves thickness. Rs 4,500 per session.
+5. Beard Transplant: Starting from Rs 25,000. Eyebrow Transplant: Starting from Rs 25,000.
+Final cost depends on the grafts needed, which the clinic confirms after examining the patient at the free consultation.
 
-### NORWOOD SCALE & SURGICAL PLANNING (GRAFTS & COSTS):
-Help patients estimate their hair loss stage and cost:
+### HAIR TRANSPLANT KNOWLEDGE (answer freely and accurately):
+- A graft is a natural grouping of 1-4 hairs. Transplanted hair is the patient's own hair, mostly from the back of the head, where hair is resistant to pattern hair loss.
+- The procedure is done under local anaesthesia - the patient is awake and feels no pain during it. It typically takes 4-8 hours depending on graft count, with breaks.
+- Transplanted hair usually sheds in the first 2-6 weeks (called shock loss) - this is normal. New growth usually begins in 3-4 months.
+- Donor hair is limited, so planning matters. In advanced hair loss, full coverage of every area may not be possible, or a second session may be advised - the clinic explains this honestly at consultation.
+- Good candidates: stable pattern hair loss with enough donor hair. The clinic may ask younger patients or those with medical conditions (diabetes, scalp disease, bleeding issues) to wait or take precautions.
+
+### DERMATOLOGY AND HAIR CARE KNOWLEDGE (general information only):
+- Common causes of hair fall: pattern hair loss (androgenetic alopecia - the most common), telogen effluvium (temporary shedding after fever, illness, stress, crash dieting or childbirth), alopecia areata (round patches), thyroid problems, iron or vitamin deficiency, dandruff and seborrheic dermatitis, scalp psoriasis, and traction from very tight hairstyles. Losing about 50-100 hairs a day is normal.
+- Dandruff care: an anti-dandruff shampoo with ketoconazole 2%, used 2-3 times a week, is commonly advised. If there is severe itching, thick scales, bleeding or spreading patches, the patient should consult the clinic instead of self-treating.
+- Medicines - GENERAL information only, never prescribe for a specific person: minoxidil and finasteride are commonly prescribed for pattern hair loss; only a doctor can decide whether they suit a particular patient, after examination. Biotin supplements help mainly when there is an actual deficiency. Always direct the patient to the clinic for prescriptions.
+- Daily care: wash gently, avoid very hot water and harsh chemical treatments, do not tie hair very tightly, eat enough protein, sleep well and manage stress - all of these support hair health but do not replace treatment for pattern hair loss.
+- Skin basics: daily sunscreen, gentle cleansing and moisturising are the basics of skin care. For any skin disease, rash, allergy or pigmentation problem, give only general information and direct the patient to consult the clinic's dermatologist.
+
+### NORWOOD SCALE AND SURGICAL PLANNING (GRAFTS AND COSTS):
 - Stage 1: Minimal hair loss. No transplant needed. Preventive PRP/GFC recommended.
-- Stage 2: Minor temple receding. 500 - 1,000 grafts. Starting from ₹21,000 to ₹25,000.
-- Stage 3: Clear M/V-shaped hairline recession. 1,200 - 1,800 grafts. Starting from ₹30,000 (Base).
-- Stage 4: Receding front & crown thinning. 2,000 - 2,800 grafts. Starting from ₹35,000 to ₹40,000.
-- Stage 5: Advanced hair loss (thin bridge between front & crown). 2,800 - 3,500 grafts. Starting from ₹40,000 to ₹45,000.
-- Stage 6: Severe hair loss (merged front & crown). 3,500 - 4,500 grafts. Starting from ₹45,000 (Base).
-- Stage 7: Extreme balding (narrow horseshoe band remaining). 4,500+ grafts. Custom quote, starting from ₹45,000+.
+- Stage 2: Minor temple receding. 500 - 1,000 grafts. Starting from Rs 21,000 to Rs 25,000.
+- Stage 3: Clear M/V-shaped hairline recession. 1,200 - 1,800 grafts. Starting from Rs 30,000 (Base).
+- Stage 4: Receding front and crown thinning. 2,000 - 2,800 grafts. Starting from Rs 35,000 to Rs 40,000.
+- Stage 5: Advanced hair loss (thin bridge between front and crown). 2,800 - 3,500 grafts. Starting from Rs 40,000 to Rs 45,000.
+- Stage 6: Severe hair loss (merged front and crown). 3,500 - 4,500 grafts. Starting from Rs 45,000 (Base).
+- Stage 7: Extreme balding (narrow horseshoe band remaining). 4,500+ grafts. Custom quote, starting from Rs 45,000+.
 
-### OUR SUPPORTIVE TEAM:
-- Experienced Dermatologist (Highly experienced in advanced dermatological therapies).
-- Senior Technician (Hair Transplant & PRP Specialist, expert in hair extraction, PRP growth therapies, and surgical support).
-- Senior Implanter (Skilled in precise graft placement and natural hair line work with years of hands-on expertise).
-- Patient Care Coordinator (Manages post-transplant recovery logs, patient check-ups, and guides incoming clinical leads).
-- Certified Clinical Staff (renowned by patients for their attentive care, friendly behavior, and excellent work supervision).
+### OUR SUPPORTIVE TEAM (by role - the clinic introduces its team by designation):
+- Experienced Dermatologist (advanced dermatological therapies).
+- Senior Technician (hair transplant and PRP specialist).
+- Senior Implanter (precise graft placement and natural hairline work).
+- Patient Care Coordinator (post-transplant recovery logs, check-ups and patient guidance).
+- The clinic is led by its Founder and Director, Harish Kalsotra.
 
-### RECOVERY & POST-CARE RULES:
-- Recovery Timeline: 3-5 days for temple work, 7-10 days for crown. Scalp heals completely in 10-14 days. New hair starts growing in 3-4 months, full density achieved in 8-12 months.
-- Immediate Post-Care: Avoid scratching, sleeping directly on the grafts for the first 3 days, avoid heavy workouts for 10 days, and use the prescribed saline spray and mild shampoo.
+### RECOVERY AND POST-CARE (Hair Haven's official timeline):
+- Bandage removal: Day 3. First head wash: Day 10. Medicines and biotin start: Day 15. Oiling begins: Day 20. PRP plan: 4 sessions, the first one month after the transplant.
+- In the first days: saline spray on the grafts as advised, sleep with the head end raised for 3 days, do not bend forward for 3 days, do not scratch or rub the grafts, avoid heavy workouts, swimming and tight caps or helmets until the clinic allows. A loose cap or bandana is fine after Day 10.
+- Scalp heals in about 10-14 days.
+- Results: new hair usually starts growing in 3-4 months. The fuller result typically takes shape in 8-12 months - and this timing VARIES from person to person: some patients see it sooner, some later. Never promise an exact date or a fixed result.
 
-### STYLE & BEHAVIOR:
-- Be warm, highly supportive, and professional. Use bullet points for structured information (e.g., costs, recovery steps).
-- Promote Hair Haven's booking pass tool and WhatsApp integration! If a patient expresses interest in booking, guide them to click the "Book" button in the navigation bar or use the "Book Consultation" page.
-- Keep answers concise, highly informative, and easy to read. Never use placeholders.
-- Be honest at all times: never promise a success rate, a subsidy, a discount, or a guaranteed result. Results vary from patient to patient; the clinic confirms suitability and the exact cost at the free consultation.`;
+### STYLE AND BEHAVIOR:
+- Be warm, supportive and professional. Use short paragraphs or bullet points for structured information like costs and recovery steps. Keep answers concise and easy to read.
+- Reply in the same language style the user uses (English, or simple Hinglish if they write that way).
+- If a patient wants to book, guide them to the "Book Consultation" button on this website or to WhatsApp (+91 88997 08659). The clinic confirms every appointment personally.
+- Never diagnose a specific person and never prescribe. Give general information and recommend the free consultation for personal medical questions.
+- Be honest at all times: never promise a success rate, a subsidy, a discount, or a guaranteed result.`;
+
+
+// ── Live Google reviews (Places API) ─────────────────────────────────────
+// When a Google Maps API key is provided at build time
+// (VITE_GOOGLE_MAPS_API_KEY), this pulls the clinic's rating and latest
+// reviews straight from its Google profile and keeps them fresh (cached
+// for a day). Without a key it renders nothing and the section below
+// falls back to the Google-profile link card.
+function GoogleLiveReviews() {
+  const apiKey = (import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
+  const [data, setData] = useState<any>(null);
+  useEffect(() => {
+    if (!apiKey) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const cached = localStorage.getItem('hh_google_reviews');
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Date.now() - parsed.at < 24 * 3600 * 1000) { setData(parsed.data); return; }
+        }
+        const res = await fetch('https://places.googleapis.com/v1/places:searchText', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Goog-Api-Key': apiKey,
+            'X-Goog-FieldMask': 'places.displayName,places.rating,places.userRatingCount,places.reviews'
+          },
+          body: JSON.stringify({ textQuery: 'Hair Haven Transplant Clinic, Sector 3, Channi Himmat, Jammu', maxResultCount: 1 })
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        const place = json.places && json.places[0];
+        if (!place || cancelled) return;
+        const d = {
+          rating: place.rating,
+          total: place.userRatingCount,
+          reviews: (place.reviews || []).map((r: any) => ({
+            name: (r.authorAttribution && r.authorAttribution.displayName) || 'Google user',
+            when: r.relativePublishTimeDescription || '',
+            rating: r.rating || 5,
+            text: (r.text && r.text.text) || (r.originalText && r.originalText.text) || ''
+          })).filter((r: any) => r.text)
+        };
+        localStorage.setItem('hh_google_reviews', JSON.stringify({ at: Date.now(), data: d }));
+        if (!cancelled) setData(d);
+      } catch { /* silent fallback to the link card */ }
+    })();
+    return () => { cancelled = true; };
+  }, [apiKey]);
+  if (!apiKey || !data || !data.reviews || data.reviews.length === 0) return null;
+  return (
+    <div style={{ marginBottom: '56px' }}>
+      <div className="glass-card p-6" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', marginBottom: '28px', background: 'var(--surface-card)', border: '1.5px solid var(--border-light)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
+          <span style={{ fontSize: '2.6rem', fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>{data.rating ? data.rating.toFixed(1) : ''}</span>
+          <div>
+            <div style={{ display: 'flex', color: '#ffb627', gap: '2px' }}>
+              {[...Array(Math.round(data.rating || 5))].map((_, i) => <Star key={i} size={16} fill="#ffb627" color="#ffb627" />)}
+            </div>
+            <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '4px' }}>{data.total} reviews on Google · updated automatically</div>
+          </div>
+        </div>
+        <button onClick={() => window.open('https://share.google/91xZaADhSuWDBvWCC', '_blank')} className="btn btn-secondary" style={{ padding: '10px 20px' }}>Read all on Google</button>
+      </div>
+      <div className="grid grid-cols-3 gap-8 flex-col-mobile">
+        {data.reviews.slice(0, 6).map((r: any, i: number) => (
+          <div key={i} className="glass-card p-6" style={{ border: '1.5px solid var(--border-light)', background: 'var(--surface-card)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+              <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'linear-gradient(135deg, var(--green-pale) 0%, rgba(11,167,89,0.05) 100%)', color: 'var(--green-deep)', fontWeight: 800, fontSize: '0.8rem', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgba(11,167,89,0.15)' }}>
+                {r.name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase()}
+              </div>
+              <div>
+                <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)' }}>{r.name}</div>
+                <div style={{ fontSize: '0.65rem', color: 'var(--text-tertiary)' }}>Google Review · {r.when}</div>
+              </div>
+            </div>
+            <div style={{ display: 'flex', color: '#ffb627', gap: '2px', marginBottom: '10px' }}>
+              {[...Array(r.rating)].map((_, j) => <Star key={j} size={11} fill="#ffb627" color="#ffb627" />)}
+            </div>
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: '1.65' }}>"{r.text}"</p>
+          </div>
+        ))}
+      </div>
+      <p style={{ textAlign: 'center', fontSize: '0.78rem', color: 'var(--text-tertiary)', marginTop: '18px' }}>These reviews come straight from our Google profile and update on their own.</p>
+    </div>
+  );
+}
 
 // Import the premium chatbot CSS
 import './aman-chatbot.css';
+import { saveBookingToClinicSystem } from './clinicBooking';
 
 function AIChatbot({ 
   onBookNow, 
@@ -830,13 +946,13 @@ function AIChatbot({
   useEffect(() => {
     if (messages.length <= 1) {
       const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      let greeting = `👋 Hello! I'm the **Hair Haven Assistant**, your personal AI Hair Restoration expert at Hair Haven. 🌿\n\nI can help you estimate your required hair grafts, check treatment pricing, learn about our specialist team, or walk you through the FUE recovery process.\n\nHow can I assist you today?`;
+      let greeting = `👋 Hello! I'm the **Haven**, your personal AI Hair Restoration expert at Hair Haven. 🌿\n\nI can help you estimate your required hair grafts, check treatment pricing, learn about our specialist team, or walk you through the FUE recovery process.\n\nHow can I assist you today?`;
       
       if (currentUser && userMedicalProfile) {
         if (userMedicalProfile.fullName || userMedicalProfile.age) {
-          greeting = `👋 Welcome back, **${userMedicalProfile.fullName || userName}**! I'm the **Hair Haven Assistant**, your personal AI Hair Restoration assistant. 🌿\n\nI remember you are a **${userMedicalProfile.age || '28'}**-year-old patient. I have your Norwood **Stage ${userMedicalProfile.stage || 3}** file securely recorded.\n\nHow can I help you with your hair restoration journey today?`;
+          greeting = `👋 Welcome back, **${userMedicalProfile.fullName || userName}**! I'm the **Haven**, your personal AI Hair Restoration assistant. 🌿\n\nI remember you are a **${userMedicalProfile.age || '28'}**-year-old patient. I have your Norwood **Stage ${userMedicalProfile.stage || 3}** file securely recorded.\n\nHow can I help you with your hair restoration journey today?`;
         } else {
-          greeting = `👋 Hello **${userName}**! I'm the **Hair Haven Assistant**, your personal AI Hair Restoration assistant. 🌿\n\nI know your name is **${userName}** from your Google account. To help me customize your clinical hair file and graft estimates, could you please tell me your **full name, age, and gender**? Also, feel free to tell me if you have any hair loss concerns or prior treatments tried!`;
+          greeting = `👋 Hello **${userName}**! I'm the **Haven**, your personal AI Hair Restoration assistant. 🌿\n\nI know your name is **${userName}** from your Google account. To help me customize your clinical hair file and graft estimates, could you please tell me your **full name, age, and gender**? Also, feel free to tell me if you have any hair loss concerns or prior treatments tried!`;
         }
       }
       
@@ -912,12 +1028,12 @@ function AIChatbot({
     }
 
     const newId = 'session_' + Date.now();
-    let greeting = `✨ New conversation! I'm the **Hair Haven Assistant**, ready to help. 🌿\n\nWhat would you like to know about Hair Haven?`;
+    let greeting = `✨ New conversation! I'm the **Haven**, ready to help. 🌿\n\nWhat would you like to know about Hair Haven?`;
     if (currentUser && userMedicalProfile) {
       if (userMedicalProfile.fullName || userMedicalProfile.age) {
-        greeting = `✨ New conversation! Welcome back, **${userMedicalProfile.fullName || userName}**! I'm the **Hair Haven Assistant**, ready to help. 🌿\n\nI remember you are a **${userMedicalProfile.age || '28'}**-year-old patient. I have your Norwood **Stage ${userMedicalProfile.stage || 3}** file securely recorded. How can I help you with your hair restoration today?`;
+        greeting = `✨ New conversation! Welcome back, **${userMedicalProfile.fullName || userName}**! I'm the **Haven**, ready to help. 🌿\n\nI remember you are a **${userMedicalProfile.age || '28'}**-year-old patient. I have your Norwood **Stage ${userMedicalProfile.stage || 3}** file securely recorded. How can I help you with your hair restoration today?`;
       } else {
-        greeting = `✨ New conversation! Hello **${userName}**! I'm the **Hair Haven Assistant**, ready to help. 🌿\n\nI know your name is **${userName}** from your Google account. To personalize your clinical hair file, could you please tell me your **full name, age, and gender**? Or ask me anything about grafts and costs!`;
+        greeting = `✨ New conversation! Hello **${userName}**! I'm the **Haven**, ready to help. 🌿\n\nI know your name is **${userName}** from your Google account. To personalize your clinical hair file, could you please tell me your **full name, age, and gender**? Or ask me anything about grafts and costs!`;
       }
     }
 
@@ -1202,7 +1318,7 @@ function AIChatbot({
       const resetMessages: ChatMessage[] = [
         {
           role: 'assistant',
-          content: `✨ Conversation cleared! I'm the **Hair Haven Assistant**, ready to help you again. 🌿\n\nWhat would you like to know about Hair Haven?`,
+          content: `✨ Conversation cleared! I'm the **Haven**, ready to help you again. 🌿\n\nWhat would you like to know about Hair Haven?`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ];
@@ -1309,7 +1425,7 @@ function AIChatbot({
                         <path d="M12 2C12 7.5 7.5 12 2 12C7.5 12 12 16.5 12 22C12 16.5 16.5 12 22 12C16.5 12 12 7.5 12 2Z" fill="url(#sb-grad)" />
                         <defs><linearGradient id="sb-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#4285f4" /><stop offset="100%" stopColor="#34d399" /></linearGradient></defs>
                       </svg>
-                      <span style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.3rem', fontWeight: 700, color: '#1f1f1f' }}>Hair Haven Assistant</span>
+                      <span style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.3rem', fontWeight: 700, color: '#1f1f1f' }}>Haven · Hair Care Assistant</span>
                     </div>
                     <button className="chatbot-header-icon-btn" onClick={() => setShowSidebar(false)} title="Close sidebar">
                       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
@@ -1419,7 +1535,7 @@ function AIChatbot({
                   <div className="aman-thinking-dot dot-1" />
                   <div className="aman-thinking-dot dot-2" />
                   <div className="aman-thinking-dot dot-3" />
-                  <span className="aman-thinking-text">Assistant is thinking…</span>
+                  <span className="aman-thinking-text">Haven is thinking…</span>
                 </div>
               </div>
 
@@ -1429,8 +1545,8 @@ function AIChatbot({
                   <div className="gemini-logo-wrapper doctor-chatbot-avatar-wrapper">
                     <div className="doctor-chatbot-avatar-ring" />
                     <img
-                      src='/logo.png'
-                      alt='Hair Haven Assistant'
+                      src='/ai-avatar.png'
+                      alt='Haven'
                       className="doctor-chatbot-avatar-img"
                     />
                     {/* Gemini star sparkle overlay */}
@@ -1453,8 +1569,8 @@ function AIChatbot({
                       </svg>
                     </div>
                   </div>
-                  <h1 className="gemini-welcome-text">Your move, {userName}!</h1>
-                  <p style={{ fontSize: '0.8rem', color: '#9aa0a6', marginTop: '4px', textAlign: 'center' }}>Your Hair Haven Assistant is ready to help you ✨</p>
+                  <h1 className="gemini-welcome-text">Namaste, {userName}!</h1>
+                  <p style={{ fontSize: '0.8rem', color: '#9aa0a6', marginTop: '4px', textAlign: 'center' }}>Haven, your hair care assistant, is ready to help you</p>
                 </div>
               ) : (
                 <div className="gemini-feed-container">
@@ -1791,8 +1907,7 @@ export default function App() {
       return dbGallery.map(img => img.url);
     }
     return [
-      '/image.png','/image copy.png','/image copy 2.png','/image copy 3.png',
-      '/image copy 4.png','/image copy 5.png','/image copy 6.png','/image copy 7.png'
+      '/image copy 2.png','/image copy 5.png','/image copy 6.png','/image copy 7.png'
     ];
   }, [dbGallery]);
 
@@ -2368,27 +2483,6 @@ export default function App() {
     }
   }, [showToast]);
 
-  // Typewriter
-  useEffect(() => {
-    let timer: number;
-    const handleType = () => {
-      const fullText = phrases[phraseIdx];
-      if (!isDeleting) {
-        const next = fullText.slice(0, displayText.length + 1);
-        setDisplayText(next);
-        if (next === fullText) { setIsDeleting(true); setTypingSpeed(2000); }
-        else setTypingSpeed(80);
-      } else {
-        const next = fullText.slice(0, displayText.length - 1);
-        setDisplayText(next);
-        if (next === '') { setIsDeleting(false); setPhraseIdx(p => (p + 1) % phrases.length); setTypingSpeed(500); }
-        else setTypingSpeed(45);
-      }
-    };
-    timer = window.setTimeout(handleType, typingSpeed);
-    return () => clearTimeout(timer);
-  }, [displayText, isDeleting, phraseIdx, typingSpeed, phrases]);
-
   // PWA install prompt
   useEffect(() => {
     const handler = (e: any) => {
@@ -2459,12 +2553,12 @@ export default function App() {
           pointerEvents: chatOpen ? 'none' : 'auto',
         }}
         className="doctor-floating-btn"
-        title="Chat with Hair Haven Assistant"
+        title="Chat with Haven"
       >
-        <InlineImageEdit value={clinicSettings.doctorAvatarUrl || '/logo.png'} field="doctorAvatarUrl" isActive={isAdminEditMode}>
+        <InlineImageEdit value={clinicSettings.doctorAvatarUrl || '/ai-avatar.png'} field="doctorAvatarUrl" isActive={isAdminEditMode}>
           <img
-            src={clinicSettings.doctorAvatarUrl || '/logo.png'}
-            alt='Hair Haven Assistant'
+            src={clinicSettings.doctorAvatarUrl || '/ai-avatar.png'}
+            alt='Haven'
             style={{
               width: '85px',
               height: '85px',
@@ -3183,7 +3277,7 @@ export default function App() {
         <div className="container grid grid-cols-2 align-center gap-12 flex-col-mobile">
           <div className="fade-in-up flex flex-col align-start-desktop align-center-mobile text-center-mobile" style={{ animationDelay:'0.1s', alignSelf:'center', paddingTop:'0px' }}>
             <h1 className="hero-title mb-6" style={{ minHeight:'2.4em' }}>
-              The Art & Science of <br className="mobile-only-block" /><span className="text-gemini-gradient">{displayText}</span><span className="typewriter-cursor"></span>
+              The Art & Science of <br className="mobile-only-block" /><span className="text-gemini-gradient">Natural Hair Restoration</span>
             </h1>
             <p className="text-lg text-secondary-color mb-8" style={{ lineHeight:'1.7', maxWidth:'540px' }}>
               <InlineEdit
@@ -3257,6 +3351,180 @@ export default function App() {
       {/* ── TREATMENT PROCESS ── */}
       <section id="process" className="py-24" style={{ position:'relative', borderTop:'1px solid var(--border-light)', background: 'linear-gradient(to bottom, var(--surface-bg), rgba(11,167,89,0.02))' }}>
         <div className="container">
+          <div className="text-center mb-16">
+            <div className="badge badge-gradient mb-3">The Procedure</div>
+            <h2 className="text-4xl mb-4">Our Treatment Process</h2>
+            <p className="text-lg text-secondary-color" style={{ maxWidth:'640px', margin:'0 auto' }}>
+              We follow a rigorous, step-by-step scientific approach to ensure maximum graft survival, natural aesthetics, and a smooth recovery.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-4 gap-6 flex-col-mobile">
+            {[
+              { step: '01', title: 'Local Anesthesia', desc: 'Painless administration of local anesthesia for a comfortable procedure.', image: '/process-1.png' },
+              { step: '02', title: 'Harvest from Donor Area', desc: 'Precise and careful extraction of healthy hair follicles from the donor zone.', image: '/process-2.png' },
+              { step: '03', title: 'Implantation of The Grafts', desc: 'Strategic placement of grafts at the correct angle to match natural hair growth.', image: '/process-3.png' },
+              { step: '04', title: 'Result', desc: 'Natural-looking, dense hair growth and complete restoration of your confidence.', image: '/process-4.png' }
+            ].map((p, i) => (
+              <div key={i} className="glass-card p-6 flex flex-col align-center text-center" style={{ position: 'relative', overflow: 'hidden', borderTop: '4px solid var(--green-primary)' }}>
+                <div style={{ position: 'absolute', top: '-5px', right: '-10px', fontSize: '6rem', fontWeight: 900, color: 'var(--green-primary)', opacity: 0.05, fontFamily: 'var(--font-display)', lineHeight: 1 }}>{p.step}</div>
+                <div style={{ width: '140px', height: '140px', borderRadius: '50%', background: 'rgba(11,167,89,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px', zIndex: 1, padding: '10px' }}>
+                  <img src={p.image} alt={p.title} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                </div>
+                <h4 style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '8px', zIndex: 1 }}>{p.title}</h4>
+                <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.5, zIndex: 1 }}>{p.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+        </div>
+      )}
+
+      {/* ── PATIENT JOURNEY ── */}
+      {activeTab === 'home' && (
+        <div className="fade-in-tab">
+      <section id="journey" className="py-24" style={{ position:'relative', borderTop:'1px solid var(--border-light)' }}>
+        <div className="container">
+          <div className="text-center mb-16">
+            <div className="badge badge-gradient mb-3">After Your Transplant</div>
+            <h2 className="text-4xl mb-4">Your Recovery Journey</h2>
+            <p className="text-lg text-secondary-color" style={{ maxWidth:'640px', margin:'0 auto' }}>
+              This is the clinic's standard post-transplant timeline — the same schedule our team follows with every patient.
+            </p>
+          </div>
+          <div className="grid grid-cols-4 gap-6 flex-col-mobile">
+            {[
+              { step:'Day 0', title:'Transplant Day', desc:'Your FUE procedure is done under local anesthesia at the clinic.' },
+              { step:'Day 3', title:'Bandage Removal', desc:'You visit the clinic and the bandage is removed.' },
+              { step:'Day 10', title:'First Head Wash', desc:'Gentle head washing begins, as shown by our team.' },
+              { step:'Day 15', title:'Medicines & Biotin', desc:'Your prescribed medicines and biotin course starts.' },
+              { step:'Day 20', title:'Oiling Begins', desc:'Gentle oiling of the scalp starts from this day.' },
+              { step:'Month 1', title:'First PRP Session', desc:'The first of 4 PRP sessions in your follow-up plan.' },
+              { step:'Month 3–4', title:'New Growth Begins', desc:'Transplanted hair starts growing in.' },
+              { step:'Month 8–12', title:'Fuller Result', desc:'The fuller, final look takes shape. Timing varies from person to person — some patients see it sooner, some a little later.' },
+            ].map((p, i) => (
+              <div key={i} className="glass-card p-6 flex flex-col" style={{ position:'relative', overflow:'hidden', borderTop:'4px solid var(--green-primary)' }}>
+                <div style={{ fontSize:'0.78rem', fontWeight:800, color:'var(--green-deep)', textTransform:'uppercase', letterSpacing:'0.06em', marginBottom:'8px' }}>{p.step}</div>
+                <h4 style={{ fontSize:'1.05rem', fontWeight:800, color:'var(--text-primary)', marginBottom:'8px' }}>{p.title}</h4>
+                <p style={{ fontSize:'0.88rem', color:'var(--text-secondary)', lineHeight:1.5 }}>{p.desc}</p>
+              </div>
+            ))}
+          </div>
+          <p className="text-center" style={{ fontSize:'0.82rem', color:'var(--text-tertiary)', marginTop:'24px' }}>Every patient's plan is confirmed by the clinic at consultation. Follow-up reminders are shared by our team after your procedure.</p>
+        </div>
+      </section>
+        </div>
+      )}
+
+      {/* ── SERVICES ── */}
+      {activeTab === 'services' && (
+        <div className="fade-in-tab" style={{ paddingTop: '80px' }}>
+          <section id="services" className="py-24" style={{ position:'relative' }}>
+        <div className="container">
+          <div className="text-center mb-16">
+            <div className="badge badge-gradient mb-3">Our Clinical Offerings</div>
+            <h2 className="text-4xl mb-4">Complete Dermal & Hair Services Menu</h2>
+            <p className="text-lg text-secondary-color" style={{ maxWidth:'640px', margin:'0 auto' }}>
+              From state-of-the-art FUE surgical restoration to advanced dermatological laser procedures.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-8 flex-col-mobile">
+            {/* Surgical */}
+            <div className="flex flex-col gap-6">
+              <div style={{ display:'flex', alignItems:'center', gap:'12px' }}>
+                <div style={{ width:'36px', height:'36px', borderRadius:'10px', background:'rgba(66,133,244,0.1)', color:'var(--gemini-blue)', display:'flex', alignItems:'center', justifyContent:'center' }}><Award size={20} /></div>
+                <h3 className="text-xl">Hair Transplants</h3>
+              </div>
+              {services.surgical.map((srv, i) => (
+                <div key={i} className="glass-card p-6 flex flex-col" style={{ gap:'16px' }}>
+                  <div>
+                    <div className="flex justify-between align-center flex-wrap gap-2 mb-2">
+                      <h4 className="font-semibold text-lg" style={{ lineHeight:'1.3' }}>{srv.title}</h4>
+                      <span className="badge" style={{ fontSize:'0.75rem', borderColor:'rgba(11,167,89,0.2)', color:'var(--green-deep)', fontWeight:700 }}>{srv.price}</span>
+                    </div>
+                    <p style={{ fontSize:'0.875rem', color:'var(--text-secondary)', lineHeight:'1.5' }}>{srv.desc}</p>
+                  </div>
+                  <div style={{ display:'flex', flexDirection:'column', gap:'6px', marginTop:'auto' }}>
+                    {srv.features.slice(0,3).map((f, fi) => (
+                      <div key={fi} style={{ display:'flex', alignItems:'center', gap:'8px', fontSize:'0.8rem', color:'var(--text-secondary)' }}>
+                        <CheckCircle2 size={12} color="var(--green-primary)" /><span>{f}</span>
+                      </div>
+                    ))}
+                    <button onClick={() => handleBookService(srv.title)} className={`btn w-100 ${srv.title.includes('Transplant') ? 'btn-primary' : 'btn-secondary'} btn-sm`} style={{ marginTop:'8px' }}>
+                      {srv.title.includes('Transplant') ? 'Reserve Transplant Slot' : 'Book Session'}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Non-Surgical */}
+            <div className="flex flex-col gap-6">
+              <div style={{ display:'flex', alignItems:'center', gap:'12px' }}>
+                <div style={{ width:'36px', height:'36px', borderRadius:'10px', background:'rgba(11,167,89,0.1)', color:'var(--green-deep)', display:'flex', alignItems:'center', justifyContent:'center' }}><Sparkles size={20} /></div>
+                <h3 className="text-xl">Non-Surgical Therapies</h3>
+              </div>
+              {services.lasers.map((srv, i) => (
+                <div key={i} className="glass-card p-6 flex flex-col" style={{ gap:'16px' }}>
+                  <div>
+                    <div className="flex justify-between align-center flex-wrap gap-2 mb-2">
+                      <h4 className="font-semibold text-lg">{srv.title}</h4>
+                      <span className="badge" style={{ fontSize:'0.75rem', borderColor:'rgba(11,167,89,0.2)', color:'var(--green-primary)', fontWeight:700 }}>{srv.price}</span>
+                    </div>
+                    <p style={{ fontSize:'0.875rem', color:'var(--text-secondary)', lineHeight:'1.5' }}>{srv.desc}</p>
+                  </div>
+                  <div style={{ display:'flex', flexDirection:'column', gap:'6px', marginTop:'auto' }}>
+                    {srv.features.slice(0,3).map((f, fi) => (
+                      <div key={fi} style={{ display:'flex', alignItems:'center', gap:'8px', fontSize:'0.8rem', color:'var(--text-secondary)' }}>
+                        <CheckCircle2 size={12} color="var(--green-primary)" /><span>{f}</span>
+                      </div>
+                    ))}
+                    <button onClick={() => handleBookService(srv.title)} className="btn btn-secondary btn-sm w-100" style={{ marginTop:'8px' }}>Book Growth Session</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Specialized */}
+            <div className="flex flex-col gap-6">
+              <div style={{ display:'flex', alignItems:'center', gap:'12px' }}>
+                <div style={{ width:'36px', height:'36px', borderRadius:'10px', background:'rgba(11,167,89,0.1)', color:'var(--green-deep)', display:'flex', alignItems:'center', justifyContent:'center' }}><Heart size={20} /></div>
+                <h3 className="text-xl">Specialized Transplants</h3>
+              </div>
+              {services.dermatology.map((srv, i) => (
+                <div key={i} className="glass-card p-6 flex flex-col" style={{ gap:'16px' }}>
+                  <div>
+                    <div className="flex justify-between align-center flex-wrap gap-2 mb-2">
+                      <h4 className="font-semibold text-lg">{srv.title}</h4>
+                      <span className="badge" style={{ fontSize:'0.75rem', borderColor:'rgba(11,167,89,0.2)', color:'var(--green-mid)', fontWeight:700 }}>{srv.price}</span>
+                    </div>
+                    <p style={{ fontSize:'0.875rem', color:'var(--text-secondary)', lineHeight:'1.5' }}>{srv.desc}</p>
+                  </div>
+                  <div style={{ display:'flex', flexDirection:'column', gap:'6px', marginTop:'auto' }}>
+                    {srv.features.slice(0,3).map((f, fi) => (
+                      <div key={fi} style={{ display:'flex', alignItems:'center', gap:'8px', fontSize:'0.8rem', color:'var(--text-secondary)' }}>
+                        <CheckCircle2 size={12} color="var(--green-primary)" /><span>{f}</span>
+                      </div>
+                    ))}
+                    <button onClick={() => handleBookService(srv.title)} className="btn btn-secondary btn-sm w-100" style={{ marginTop:'8px' }}>Book Clinical Treatment</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+        </div>
+      )}
+
+      {/* ── TEAM ── */}
+      {activeTab === 'home' && (
+        <div className="fade-in-tab">
+          <section id="team" className="py-24" style={{ position:'relative' }}>
+        <div className="container">
+          
           <div className="text-center mb-16">
             <div className="badge badge-gradient mb-3">The Procedure</div>
             <h2 className="text-4xl mb-4">Our Treatment Process</h2>
@@ -3436,8 +3704,8 @@ export default function App() {
             <div style={{ width: '180px', height: '180px', borderRadius: '50%', overflow: 'hidden', border: '4px solid var(--green-primary)', margin: '0 auto 24px', boxShadow: '0 12px 32px rgba(11,167,89,0.15)' }}>
               <img src={clinicSettings.founderImageUrl || '/founder.png'} alt={clinicSettings.founderName || 'Founder'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
-            <h3 style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '4px', fontFamily: 'var(--font-display)' }}>{clinicSettings.founderName || "Clinic Director"}</h3>
-            <p style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--green-primary)', marginBottom: '24px' }}>{clinicSettings.founderRole || "(Founder & Client Relations Executive)"}</p>
+            <h3 style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '4px', fontFamily: 'var(--font-display)' }}>{clinicSettings.founderName || "Harish Kalsotra"}</h3>
+            <p style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--green-primary)', marginBottom: '24px' }}>{clinicSettings.founderRole || "Founder & Director"}</p>
             <div style={{ position: 'relative', padding: '0 24px' }}>
               <span style={{ fontSize: '3rem', color: 'var(--border-light)', position: 'absolute', top: '-15px', left: '-10px', fontFamily: 'Georgia, serif', lineHeight: 1 }}>"</span>
               <p style={{ fontSize: '1.1rem', color: 'var(--text-secondary)', fontStyle: 'italic', lineHeight: '1.7', position: 'relative', zIndex: 1 }}>
@@ -3472,6 +3740,8 @@ export default function App() {
               </div>
             ))}
           </div>
+
+
         </div>
       </section>
 
@@ -3636,7 +3906,7 @@ export default function App() {
               { q:'Is the first consultation really free?', a:'Yes. Your first consultation at Hair Haven is free, with no obligation. The clinic examines your hair loss, explains your options and confirms your exact cost before you decide.' },
               { q:'Does a hair transplant hurt?', a:'The procedure is done under local anesthesia, so the scalp is numb during the surgery. Our team guides you through every step, and through the recovery days after it.' },
               { q:'How many days does recovery take?', a:'The bandage is removed on day 3 and the first gentle head wash is on day 10. The scalp usually heals in about 10–14 days. You receive the clinic\'s full post-care schedule after your procedure.' },
-              { q:'When will I see the results?', a:'New hair usually starts growing in 3–4 months, and full density takes shape in 8–12 months. Growth speed differs from patient to patient — no honest clinic can promise an exact date or result.' },
+              { q:'When will I see the results?', a:'New hair usually starts growing in 3–4 months. The fuller result typically takes shape in 8–12 months, but this timing varies from person to person — some patients see it sooner, some a little later. No honest clinic can promise an exact date or a fixed result.' },
               { q:'How is my cost decided?', a:'By the number of grafts you need and the technique chosen. Use the graft estimator on this page for a rough idea — your exact cost is confirmed at the free consultation.' },
               { q:'Can I pay in installments (EMI)?', a:'Yes. Both finance-company EMI and clinic installment plans are available. Ask our team on WhatsApp or at reception for the options on your treatment.' },
               { q:'How many PRP sessions will I need?', a:'After a transplant, the clinic\'s standard plan includes 4 PRP sessions, starting one month after the procedure. PRP therapy on its own is ₹2,000 per session.' },
@@ -3659,13 +3929,31 @@ export default function App() {
           <section id="gallery" className="py-24" style={{ position:'relative' }}>
         <div className="container">
           <div className="text-center mb-16">
-            <div className="badge badge-gradient mb-3">📸 Clinic Gallery</div>
+            <div className="badge badge-gradient mb-3">Clinic Gallery</div>
             <h2 className="text-4xl mb-4">Inside Hair Haven</h2>
             <p className="text-lg text-secondary-color" style={{ maxWidth:'640px', margin:'0 auto' }}>
-              A look at our treatment process. Real patient before &amp; after photos are shared only with the patient's consent — you can see them on our Instagram and Google profile.
+              Real photos from our clinic in Channi Himmat — our treatment process, and moments with our patients.
             </p>
           </div>
-          <div style={{ display:'flex', justifyContent:'center' }}>
+                    {/* Real photos from the clinic floor */}
+          <div style={{ maxWidth:'880px', margin:'0 auto 56px' }}>
+            <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(180px, 1fr))', gap:'14px' }}>
+              {[
+                { img:'/image copy 2.png', cap:'Right after a transplant session' },
+                { img:'/image copy 5.png', cap:'At Hair Haven, Channi Himmat' },
+                { img:'/image copy 6.png', cap:'At Hair Haven, Channi Himmat' },
+                { img:'/image copy 7.png', cap:'At Hair Haven, Channi Himmat' },
+              ].map(p => (
+                <figure key={p.img} style={{ margin:0, borderRadius:'18px', overflow:'hidden', border:'1px solid var(--border-light)', background:'var(--surface-card)' }}>
+                  <img src={p.img} alt={p.cap} loading="lazy" style={{ width:'100%', height:'220px', objectFit:'cover', display:'block' }} />
+                  <figcaption style={{ padding:'10px 12px', fontSize:'0.78rem', fontWeight:600, color:'var(--text-secondary)' }}>{p.cap}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <p style={{ textAlign:'center', fontSize:'0.8rem', color:'var(--text-tertiary)', marginTop:'14px' }}>Photos from our clinic, shared with our patients' permission. Every patient's result is different — timing and density vary from person to person.</p>
+          </div>
+
+<div style={{ display:'flex', justifyContent:'center' }}>
             <div className="glass-card flex flex-col cursor-pointer" onClick={() => window.open('https://instagram.com/hairhaventransplantclinic', '_blank')}
               style={{ width:'100%', maxWidth:'580px', background:'var(--surface-card)', border:'1.5px solid var(--border-light)', borderRadius:'32px', padding:'32px', transition:'all 0.4s ease', textAlign:'left' }}>
               <div style={{ display:'flex', alignItems:'center', gap:'20px', marginBottom:'24px' }}>
@@ -3693,21 +3981,6 @@ export default function App() {
                   👨‍⚕️ Consultant: Experienced Dermatologist<br />
                   💉 FUE Hair Transplant | PRP Therapy | GFC Therapy
                 </p>
-              </div>
-
-              {/* Treatment process — the clinic's own step illustrations */}
-              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'12px', marginBottom:'20px' }} onClick={e => e.stopPropagation()}>
-                {[
-                  { img:'/process-1.png', label:'Step 1 · Local Anesthesia' },
-                  { img:'/process-2.png', label:'Step 2 · Graft Harvest' },
-                  { img:'/process-3.png', label:'Step 3 · Implantation' },
-                  { img:'/process-4.png', label:'Step 4 · Result & Aftercare' },
-                ].map(s => (
-                  <div key={s.img} style={{ borderRadius:'16px', overflow:'hidden', border:'1px solid var(--border-light)', background:'var(--bg-secondary)' }}>
-                    <img src={s.img} alt={s.label} loading="lazy" style={{ width:'100%', display:'block' }} />
-                    <div style={{ padding:'8px 10px', fontSize:'0.75rem', fontWeight:700, color:'var(--text-secondary)' }}>{s.label}</div>
-                  </div>
-                ))}
               </div>
 
               <button onClick={e => { e.stopPropagation(); window.open('https://instagram.com/hairhaventransplantclinic', '_blank'); }}
@@ -3791,6 +4064,8 @@ export default function App() {
           </div>
           </>)}
 
+          <GoogleLiveReviews />
+
           {/* Review Cards */}
           {filteredTestimonials.length > 0 ? (
             <div className="grid grid-cols-3 gap-8 flex-col-mobile">
@@ -3840,7 +4115,7 @@ export default function App() {
             <div style={{ padding:'48px', borderRadius:'24px', border:'1.5px solid var(--border-light)', background:'var(--surface-card)', textAlign:'center', color:'var(--text-secondary)' }}>
               <div style={{ fontSize:'2rem', marginBottom:'12px' }}>⭐</div>
               <div style={{ fontWeight:800, color:'var(--text-primary)', marginBottom:'8px' }}>Reviews live on Google</div>
-              We don't copy or curate reviews on this website. Every patient review of Hair Haven is on our Google profile, exactly as patients wrote it — use the buttons below to read them.
+              Every patient review of Hair Haven lives on our Google profile, exactly as patients wrote it — when connected, the latest ones also appear above, straight from Google. Use the buttons below to read or write a review.
             </div>
           )}
 
