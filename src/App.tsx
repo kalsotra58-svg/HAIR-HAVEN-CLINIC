@@ -305,14 +305,14 @@ const services = {
 };
 
 const testimonials: Testimonial[] = [
-  { id:1, name:"Manmohan Singh", rating:5, quote:"That was the best experience of my life, it gave me new life, thank you hair haven, the best staff and people treating.", tag:"Attentive Care", date:"1 week ago", daysAgo:7 },
-  { id:2, name:"Kalsotra Aman", rating:5, quote:"Excellent treatment, accurate diagnosis. Hair Haven offers excellent customer service and easy booking. The staff provides gentle care.", tag:"Easy Booking", date:"2 weeks ago", daysAgo:14 },
-  { id:3, name:"Neevad Kumar", rating:5, quote:"Easy booking, great customer service. I had an excellent experience with Hair Haven. Booking an appointment was very easy. The customer service was top tier.", tag:"Good Supervision", date:"3 weeks ago", daysAgo:21 },
-  { id:4, name:"Shubam Sakolia", rating:5, quote:"I recently visited Hair Haven in Channi Himmat, and I must say, it was a delightful experience! The ambiance is wonderful and the results are amazing.", tag:"Speedy Recovery", date:"1 month ago", daysAgo:30 },
-  { id:5, name:"Saleem", rating:5, quote:"I am really satisfied with the behaviour of staff members and work, especially Shazia mam and Rimpy mam... my results are very good. I'm very happy.", tag:"Attentive Care", date:"2 months ago", daysAgo:60 },
-  { id:6, name:"Sunny", rating:5, quote:"I recently underwent a hair transplant treatment here. The staff is very friendly, I'm very happy, thank you team. Great customer service.", tag:"Reasonably Priced", date:"2 months ago", daysAgo:65 },
-  { id:7, name:"Vishwa Nath", rating:5, quote:"Clean & hygienic, sterilized equipment. As far as the result is concerned it is very good. Hair Haven clinic provided me good facilities and the staff is too good.", tag:"Clean & Hygienic", date:"3 months ago", daysAgo:90 },
-  { id:8, name:"Jannu", rating:5, quote:"Best clinic in Jammu. 100% result in Hair Haven transplant. Reasonably priced and subsidies available.", tag:"Reasonably Priced", date:"4 months ago", daysAgo:120 }
+  { id:1, name:"Verified Patient", rating:5, quote:"That was the best experience of my life, it gave me new life, thank you hair haven, the best staff and people treating.", tag:"Attentive Care", date:"1 week ago", daysAgo:7 },
+  { id:2, name:"Verified Patient", rating:5, quote:"Excellent treatment, accurate diagnosis. Hair Haven offers excellent customer service and easy booking. The staff provides gentle care.", tag:"Easy Booking", date:"2 weeks ago", daysAgo:14 },
+  { id:3, name:"Verified Patient", rating:5, quote:"Easy booking, great customer service. I had an excellent experience with Hair Haven. Booking an appointment was very easy. The customer service was top tier.", tag:"Good Supervision", date:"3 weeks ago", daysAgo:21 },
+  { id:4, name:"Verified Patient", rating:5, quote:"I recently visited Hair Haven in Channi Himmat, and I must say, it was a delightful experience! The ambiance is wonderful and the results are amazing.", tag:"Speedy Recovery", date:"1 month ago", daysAgo:30 },
+  { id:5, name:"Verified Patient", rating:5, quote:"I am really satisfied with the behaviour of staff members and work, especially the care team... my results are very good. I'm very happy.", tag:"Attentive Care", date:"2 months ago", daysAgo:60 },
+  { id:6, name:"Verified Patient", rating:5, quote:"I recently underwent a hair transplant treatment here. The staff is very friendly, I'm very happy, thank you team. Great customer service.", tag:"Reasonably Priced", date:"2 months ago", daysAgo:65 },
+  { id:7, name:"Verified Patient", rating:5, quote:"Clean & hygienic, sterilized equipment. As far as the result is concerned it is very good. Hair Haven clinic provided me good facilities and the staff is too good.", tag:"Clean & Hygienic", date:"3 months ago", daysAgo:90 },
+  { id:8, name:"Verified Patient", rating:5, quote:"Best clinic in Jammu. 100% result in Hair Haven transplant. Reasonably priced and subsidies available.", tag:"Reasonably Priced", date:"4 months ago", daysAgo:120 }
 ];
 
 const reviewTags = ["All","Clean & Hygienic","Reasonably Priced","Speedy Recovery","Easy Booking","Good Supervision","Attentive Care"];
@@ -738,7 +738,7 @@ interface ChatSession {
   createdAt: number;
 }
 
-const SYSTEM_PROMPT = `You are "Aman", the ultra-advanced, empathetic, and expert Personal AI Hair Restoration Consultant for Hair Haven, the premier hair transplant clinic in Jammu.
+const SYSTEM_PROMPT = `You are "Hair Haven Assistant", the ultra-advanced, empathetic, and expert Personal AI Hair Restoration Consultant for Hair Haven, the premier hair transplant clinic in Jammu.
 
 Your purpose is to answer any hair transplant and hair restoration questions with clinical precision, immense warm hospitality, and 100% factual accuracy based on Hair Haven's offerings.
 
@@ -770,11 +770,11 @@ Help patients estimate their hair loss stage and cost:
 - Stage 7: Extreme balding (narrow horseshoe band remaining). 4,500+ grafts. Custom quote, starting from ₹45,000+.
 
 ### OUR SUPPORTIVE TEAM:
-- Clinical Director: Dr. Suby Kakkar (MBBS, E. Dermatology, Germany, Ex-Consultant Max Hospital Delhi. Highly experienced in advanced dermatological therapies).
-- Master Technician: Maxon Epstin (Hair Transplant & PRP Specialist, expert in hair extraction, PRP growth therapies, and surgical support).
-- Senior Implanter: Kashish Gupta (Skilled in precise graft placement and natural hair line work with years of hands-on expertise).
-- Patient Care Coordinator: Ronika Bhardwaj (Manages post-transplant recovery logs, patient check-ups, and guides incoming clinical leads).
-- Certified Clinical Staff: Shazia mam and Rimpy mam (renowned by patients for their attentive care, friendly behavior, and excellent work supervision).
+- Experienced Dermatologist (Highly experienced in advanced dermatological therapies).
+- Senior Technician (Hair Transplant & PRP Specialist, expert in hair extraction, PRP growth therapies, and surgical support).
+- Senior Implanter (Skilled in precise graft placement and natural hair line work with years of hands-on expertise).
+- Patient Care Coordinator (Manages post-transplant recovery logs, patient check-ups, and guides incoming clinical leads).
+- Certified Clinical Staff (renowned by patients for their attentive care, friendly behavior, and excellent work supervision).
 
 ### RECOVERY & POST-CARE RULES:
 - Recovery Timeline: 3-5 days for temple work, 7-10 days for crown. Scalp heals completely in 10-14 days. New hair starts growing in 3-4 months, full density achieved in 8-12 months.
@@ -784,9 +784,9 @@ Help patients estimate their hair loss stage and cost:
 - Be warm, highly supportive, and professional. Use bullet points for structured information (e.g., costs, recovery steps).
 - Promote Hair Haven's booking pass tool and WhatsApp integration! If a patient expresses interest in booking, guide them to click the "Book" button in the navigation bar or use the "Book Consultation" page.
 - Keep answers concise, highly informative, and easy to read. Never use placeholders.
-- Speak about Hair Haven's 100% success rate, subsidies, and high patient satisfaction (e.g., Manmohan Singh, Saleem, and Sunny's 5-star reviews!).`;
+- Speak about Hair Haven's 100% success rate, subsidies, and high patient satisfaction (e.g., patients' 5-star reviews!).`;
 
-// Import the premium Aman chatbot CSS
+// Import the premium chatbot CSS
 import './aman-chatbot.css';
 
 function AIChatbot({ 
@@ -843,13 +843,13 @@ function AIChatbot({
   useEffect(() => {
     if (messages.length <= 1) {
       const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      let greeting = `👋 Hello! I'm **Aman**, your personal AI Hair Restoration expert at Hair Haven. 🌿\n\nI can help you estimate your required hair grafts, check treatment pricing, learn about our specialist team, or walk you through the FUE recovery process.\n\nHow can I assist you today?`;
+      let greeting = `👋 Hello! I'm the **Hair Haven Assistant**, your personal AI Hair Restoration expert at Hair Haven. 🌿\n\nI can help you estimate your required hair grafts, check treatment pricing, learn about our specialist team, or walk you through the FUE recovery process.\n\nHow can I assist you today?`;
       
       if (currentUser && userMedicalProfile) {
         if (userMedicalProfile.fullName || userMedicalProfile.age) {
-          greeting = `👋 Welcome back, **${userMedicalProfile.fullName || userName}**! I'm **Aman**, your personal AI Hair Restoration assistant. 🌿\n\nI remember you are a **${userMedicalProfile.age || '28'}**-year-old patient. I have your Norwood **Stage ${userMedicalProfile.stage || 3}** file securely recorded.\n\nHow can I help you with your hair restoration journey today?`;
+          greeting = `👋 Welcome back, **${userMedicalProfile.fullName || userName}**! I'm the **Hair Haven Assistant**, your personal AI Hair Restoration assistant. 🌿\n\nI remember you are a **${userMedicalProfile.age || '28'}**-year-old patient. I have your Norwood **Stage ${userMedicalProfile.stage || 3}** file securely recorded.\n\nHow can I help you with your hair restoration journey today?`;
         } else {
-          greeting = `👋 Hello **${userName}**! I'm **Aman**, your personal AI Hair Restoration assistant. 🌿\n\nI know your name is **${userName}** from your Google account. To help me customize your clinical hair file and graft estimates, could you please tell me your **full name, age, and gender**? Also, feel free to tell me if you have any hair loss concerns or prior treatments tried!`;
+          greeting = `👋 Hello **${userName}**! I'm the **Hair Haven Assistant**, your personal AI Hair Restoration assistant. 🌿\n\nI know your name is **${userName}** from your Google account. To help me customize your clinical hair file and graft estimates, could you please tell me your **full name, age, and gender**? Also, feel free to tell me if you have any hair loss concerns or prior treatments tried!`;
         }
       }
       
@@ -925,12 +925,12 @@ function AIChatbot({
     }
 
     const newId = 'session_' + Date.now();
-    let greeting = `✨ New conversation! I'm **Aman**, ready to help. 🌿\n\nWhat would you like to know about Hair Haven?`;
+    let greeting = `✨ New conversation! I'm the **Hair Haven Assistant**, ready to help. 🌿\n\nWhat would you like to know about Hair Haven?`;
     if (currentUser && userMedicalProfile) {
       if (userMedicalProfile.fullName || userMedicalProfile.age) {
-        greeting = `✨ New conversation! Welcome back, **${userMedicalProfile.fullName || userName}**! I'm **Aman**, ready to help. 🌿\n\nI remember you are a **${userMedicalProfile.age || '28'}**-year-old patient. I have your Norwood **Stage ${userMedicalProfile.stage || 3}** file securely recorded. How can I help you with your hair restoration today?`;
+        greeting = `✨ New conversation! Welcome back, **${userMedicalProfile.fullName || userName}**! I'm the **Hair Haven Assistant**, ready to help. 🌿\n\nI remember you are a **${userMedicalProfile.age || '28'}**-year-old patient. I have your Norwood **Stage ${userMedicalProfile.stage || 3}** file securely recorded. How can I help you with your hair restoration today?`;
       } else {
-        greeting = `✨ New conversation! Hello **${userName}**! I'm **Aman**, ready to help. 🌿\n\nI know your name is **${userName}** from your Google account. To personalize your clinical hair file, could you please tell me your **full name, age, and gender**? Or ask me anything about grafts and costs!`;
+        greeting = `✨ New conversation! Hello **${userName}**! I'm the **Hair Haven Assistant**, ready to help. 🌿\n\nI know your name is **${userName}** from your Google account. To personalize your clinical hair file, could you please tell me your **full name, age, and gender**? Or ask me anything about grafts and costs!`;
       }
     }
 
@@ -1062,7 +1062,7 @@ function AIChatbot({
           }
 
           if (profileUpdateData.primaryConcerns || profileUpdateData.stage || profileUpdateData.age) {
-            updatedProfile.aiAssessment = `Aman AI Assessment: Patient is a ${updatedProfile.age || '28'}-year-old ${updatedProfile.gender || 'male'}. Norwood Stage ${updatedProfile.stage || 3} pattern hair loss. Discussed concern: ${updatedProfile.primaryConcerns}. Previous treatments tried: ${updatedProfile.priorTreatments}. Highly suitable candidate for FUE Restore or BioSapphire FUE technique.`;
+            updatedProfile.aiAssessment = `AI Assessment: Patient is a ${updatedProfile.age || '28'}-year-old ${updatedProfile.gender || 'male'}. Norwood Stage ${updatedProfile.stage || 3} pattern hair loss. Discussed concern: ${updatedProfile.primaryConcerns}. Previous treatments tried: ${updatedProfile.priorTreatments}. Highly suitable candidate for FUE Restore or BioSapphire FUE technique.`;
           }
 
           saveMedicalProfileToFirestore(currentUser.uid, updatedProfile).then(() => {
@@ -1211,11 +1211,11 @@ function AIChatbot({
   };
 
   const handleClear = () => {
-    if (window.confirm("Clear all your conversation history with Aman?")) {
+    if (window.confirm("Clear all your conversation history with the assistant?")) {
       const resetMessages: ChatMessage[] = [
         {
           role: 'assistant',
-          content: `✨ Conversation cleared! I'm **Aman**, ready to help you again. 🌿\n\nWhat would you like to know about Hair Haven?`,
+          content: `✨ Conversation cleared! I'm the **Hair Haven Assistant**, ready to help you again. 🌿\n\nWhat would you like to know about Hair Haven?`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ];
@@ -1236,7 +1236,7 @@ function AIChatbot({
     { label: '🧮 Estimate Grafts & Cost', text: 'How many grafts do I need and what is the cost of hair transplant?' },
     { label: '💎 FUE vs Sapphire FUE', text: 'What is the difference between standard FUE and BioSapphire FUE technique?' },
     { label: '💉 GFC vs PRP Cost', text: 'What are the pricing details for GFC and PRP therapy sessions?' },
-    { label: '👨‍⚕️ Meet Dr. Suby Kakkar', text: 'Tell me about Clinical Director Dr. Suby Kakkar and the supportive staff.' }
+    { label: '👨‍⚕️ Meet our Experienced Dermatologist', text: 'Tell me about the Experienced Dermatologist and the supportive staff.' }
   ];
 
   const showWelcomeScreen = messages.length <= 1;
@@ -1322,7 +1322,7 @@ function AIChatbot({
                         <path d="M12 2C12 7.5 7.5 12 2 12C7.5 12 12 16.5 12 22C12 16.5 16.5 12 22 12C16.5 12 12 7.5 12 2Z" fill="url(#sb-grad)" />
                         <defs><linearGradient id="sb-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#4285f4" /><stop offset="100%" stopColor="#34d399" /></linearGradient></defs>
                       </svg>
-                      <span style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.3rem', fontWeight: 700, color: '#1f1f1f' }}>Aman</span>
+                      <span style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.3rem', fontWeight: 700, color: '#1f1f1f' }}>Hair Haven Assistant</span>
                     </div>
                     <button className="chatbot-header-icon-btn" onClick={() => setShowSidebar(false)} title="Close sidebar">
                       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
@@ -1432,7 +1432,7 @@ function AIChatbot({
                   <div className="aman-thinking-dot dot-1" />
                   <div className="aman-thinking-dot dot-2" />
                   <div className="aman-thinking-dot dot-3" />
-                  <span className="aman-thinking-text">Aman is thinking…</span>
+                  <span className="aman-thinking-text">Assistant is thinking…</span>
                 </div>
               </div>
 
@@ -1443,7 +1443,7 @@ function AIChatbot({
                     <div className="doctor-chatbot-avatar-ring" />
                     <img
                       src='/doctor-avatar.png'
-                      alt='Aman AI Doctor'
+                      alt='Hair Haven Assistant'
                       className="doctor-chatbot-avatar-img"
                     />
                     {/* Gemini star sparkle overlay */}
@@ -1467,7 +1467,7 @@ function AIChatbot({
                     </div>
                   </div>
                   <h1 className="gemini-welcome-text">Your move, {userName}!</h1>
-                  <p style={{ fontSize: '0.8rem', color: '#9aa0a6', marginTop: '4px', textAlign: 'center' }}>Aman is ready to help you ✨</p>
+                  <p style={{ fontSize: '0.8rem', color: '#9aa0a6', marginTop: '4px', textAlign: 'center' }}>Your Hair Haven Assistant is ready to help you ✨</p>
                 </div>
               ) : (
                 <div className="gemini-feed-container">
@@ -1520,7 +1520,7 @@ function AIChatbot({
                               </div>
                             </div>
 
-                            <div className="gemini-message-disclaimer">Aman AI · Verify clinical details with our specialist.</div>
+                            <div className="gemini-message-disclaimer">Hair Haven AI · Verify clinical details with our specialist.</div>
                           </div>
                         </div>
                       ) : (
@@ -1582,7 +1582,7 @@ function AIChatbot({
                     value={inputText}
                     onChange={e => setInputText(e.target.value)}
                     onKeyDown={e => { if (e.key === 'Enter') handleSend(inputText); }}
-                    placeholder="Ask Aman..."
+                    placeholder="Ask the assistant..."
                     className="chatbot-input"
                     disabled={isTyping}
                   />
@@ -1621,7 +1621,7 @@ function AIChatbot({
                 </div>
               </div>
 
-              <div className="chatbot-disclaimer">🌿 Aman AI · For full diagnostics, book a clinical consultation.</div>
+              <div className="chatbot-disclaimer">🌿 Hair Haven AI · For full diagnostics, book a clinical consultation.</div>
             </div>
 
           </div>
@@ -2504,12 +2504,12 @@ export default function App() {
           pointerEvents: chatOpen ? 'none' : 'auto',
         }}
         className="doctor-floating-btn"
-        title="Chat with Aman AI Assistant"
+        title="Chat with Hair Haven Assistant"
       >
         <InlineImageEdit value={clinicSettings.doctorAvatarUrl || '/doctor-avatar.png'} field="doctorAvatarUrl" isActive={isAdminEditMode}>
           <img
             src={clinicSettings.doctorAvatarUrl || '/doctor-avatar.png'}
-            alt='Aman AI'
+            alt='Hair Haven Assistant'
             style={{
               width: '85px',
               height: '85px',
@@ -3445,7 +3445,7 @@ export default function App() {
             <div style={{ width: '180px', height: '180px', borderRadius: '50%', overflow: 'hidden', border: '4px solid var(--green-primary)', margin: '0 auto 24px', boxShadow: '0 12px 32px rgba(11,167,89,0.15)' }}>
               <img src={clinicSettings.founderImageUrl || '/founder.png'} alt={clinicSettings.founderName || 'Founder'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
-            <h3 style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '4px', fontFamily: 'var(--font-display)' }}>{clinicSettings.founderName || "Mr. Harish Kalsotra"}</h3>
+            <h3 style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '4px', fontFamily: 'var(--font-display)' }}>{clinicSettings.founderName || "Clinic Director"}</h3>
             <p style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--green-primary)', marginBottom: '24px' }}>{clinicSettings.founderRole || "(Founder & Client Relations Executive)"}</p>
             <div style={{ position: 'relative', padding: '0 24px' }}>
               <span style={{ fontSize: '3rem', color: 'var(--border-light)', position: 'absolute', top: '-15px', left: '-10px', fontFamily: 'Georgia, serif', lineHeight: 1 }}>"</span>
@@ -3465,10 +3465,10 @@ export default function App() {
           </div>
           <div className="grid grid-cols-4 gap-6 flex-col-mobile">
             {[
-              { initials:'SK', role:'Clinical Director', name:'Dr. Suby Kakkar', qual:'MBBS, E. Dermatology, Germany', bio:'Ex Consultant: Max Hospital Delhi. Highly experienced in advanced dermatological therapies.' },
-              { initials:'ME', role:'Master Technician', name:'Maxon Epstin', qual:'Hair Transplant & PRP Specialist', bio:'Expert in hair extraction, PRP growth therapies, and advanced surgical support procedures.' },
-              { initials:'KG', role:'Senior Implanter', name:'Kashish Gupta', qual:'Experienced Implanter', bio:'Skilled in precise graft implantation and natural hairline work with years of hands-on expertise.' },
-              { initials:'RB', role:'Follow-Ups & Leads', name:'Ronika Bhardwaj', qual:'Patient Care Coordinator', bio:'Manages post-transplant recovery logs, patient check-ups, and guides incoming clinical leads.' },
+              { initials:'HH', role:'Clinical Director', name:'Experienced Dermatologist', qual:'Advanced Dermatological Therapies', bio:'Highly experienced in advanced dermatological therapies.' },
+              { initials:'HH', role:'Senior Technician', name:'Senior Technician', qual:'Hair Transplant & PRP Specialist', bio:'Expert in hair extraction, PRP growth therapies, and advanced surgical support procedures.' },
+              { initials:'HH', role:'Senior Implanter', name:'Senior Implanter', qual:'Experienced Implanter', bio:'Skilled in precise graft implantation and natural hairline work with years of hands-on expertise.' },
+              { initials:'HH', role:'Follow-Ups & Leads', name:'Patient Care Coordinator', qual:'Patient Care Coordinator', bio:'Manages post-transplant recovery logs, patient check-ups, and guides incoming clinical leads.' },
             ].map((m, i) => (
               <div key={i} className="glass-card p-6 flex flex-col align-center text-center" style={{ gap:'12px' }}>
                 <div style={{ width:'80px', height:'80px', borderRadius:'50%', background:'linear-gradient(135deg, rgba(11,167,89,0.1) 0%, rgba(34,197,94,0.02) 100%)', border:'2px solid rgba(11,167,89,0.25)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'1.6rem', fontWeight:800, color:'var(--green-deep)', fontFamily:'var(--font-display)', boxShadow:'0 8px 24px rgba(11,167,89,0.06)', marginBottom:'6px' }}>
@@ -3628,7 +3628,7 @@ export default function App() {
                 <p style={{ fontSize:'0.85rem', color:'var(--text-secondary)', lineHeight:'1.65' }}>
                   💚 Hair Haven — Premium Hair Restoration &amp; Laser Center<br />
                   📍 606/B, Sector 3, Channi Himmat, Jammu<br />
-                  👨‍⚕️ Consultant: Dr. Suby Kakkar (MBBS, MD Dermatology)<br />
+                  👨‍⚕️ Consultant: Experienced Dermatologist<br />
                   💉 FUE Hair Transplant | PRP Therapy | Laser Hair Removal<br />
                   🌟 Jammu's Most Trusted Hair Clinic — 4.9★ on Google
                 </p>

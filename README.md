@@ -11,10 +11,10 @@
 - **Consultation:** Free | Book via WhatsApp
 
 ## 👨‍⚕️ Our Clinical Team
-- **Dr. Suby Kakkar** — MBBS, E. Dermatology Germany | Ex Consultant Max Hospital Delhi
-- **Maxon Epston** — Hair Transplant & PRP Procedure Specialist
-- **Kashish Gupta** — Implanter, Precise Graft Implantation & Natural Hairline
-- **Ronika Bhardwaj** — Follow-Ups & Leads
+- **Experienced Dermatologist** — Advanced Dermatological Therapies
+- **Senior Technician** — Hair Transplant & PRP Procedure Specialist
+- **Senior Implanter** — Precise Graft Implantation & Natural Hairline
+- **Patient Care Coordinator** — Follow-Ups & Leads
 
 ## ✨ Features
 - Interactive Norwood Scale Analyzer with SVG stage visuals

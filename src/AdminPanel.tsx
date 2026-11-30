@@ -1215,7 +1215,7 @@ export default function AdminPanel({ onBack, showToast }: AdminPanelProps) {
                     type="text" 
                     value={clinicSettings.founderName || ''}
                     onChange={(e) => setClinicSettings({ ...clinicSettings, founderName: e.target.value })}
-                    placeholder="Mr. Harish Kalsotra"
+                    placeholder="Clinic Director"
                     style={{ width:'100%', padding:'10px 12px', borderRadius:'10px', border:'1.5px solid var(--border-light)', background:'var(--surface-card)', color:'var(--text-primary)', fontSize:'0.85rem' }}
                   />
                 </div>
