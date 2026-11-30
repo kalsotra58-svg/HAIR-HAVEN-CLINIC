@@ -891,6 +891,7 @@ function GoogleLiveReviews() {
 // Import the premium chatbot CSS
 import './aman-chatbot.css';
 import { saveBookingToClinicSystem } from './clinicBooking';
+import { AI_AVATAR } from './aiAvatar';
 
 function AIChatbot({ 
   onBookNow, 
@@ -1545,7 +1546,7 @@ function AIChatbot({
                   <div className="gemini-logo-wrapper doctor-chatbot-avatar-wrapper">
                     <div className="doctor-chatbot-avatar-ring" />
                     <img
-                      src='/ai-avatar.png'
+                      src={AI_AVATAR}
                       alt='Haven'
                       className="doctor-chatbot-avatar-img"
                     />
@@ -2555,9 +2556,9 @@ export default function App() {
         className="doctor-floating-btn"
         title="Chat with Haven"
       >
-        <InlineImageEdit value={clinicSettings.doctorAvatarUrl || '/ai-avatar.png'} field="doctorAvatarUrl" isActive={isAdminEditMode}>
+        <InlineImageEdit value={clinicSettings.doctorAvatarUrl || AI_AVATAR} field="doctorAvatarUrl" isActive={isAdminEditMode}>
           <img
-            src={clinicSettings.doctorAvatarUrl || '/ai-avatar.png'}
+            src={clinicSettings.doctorAvatarUrl || AI_AVATAR}
             alt='Haven'
             style={{
               width: '85px',
